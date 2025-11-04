@@ -1,0 +1,8 @@
+{
+  "add_special_token": false,
+  "lowercase": true,
+  "name_or_path": "jinyong-gpt2-finetuning",
+  "pad_token": "[PAD]",
+  "special_tokens_map_file": "./special_tokens_map.json",
+  "tokenizer_class": "PreTrainedTokenizerFast"
+}

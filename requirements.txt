@@ -1,0 +1,20 @@
+python==3.9.0--3.11.0
+transformers==4.20.1--4.30.0
+torch==2.1.2+cu121--2.6.0+cu126, 
+torchvision==0.16.2--0.21.0
+thulac==0.2.2
+numpy==1.21.6
+tqdm==4.64.0
+sklearn
+keras
+tb-nightly
+future
+
+#以下部分多卡训练需要:
+datasets==4.0.0 
+accelerate
+build
+deepspeed-0.17.4+unknown-py3-none-any、
+tensorboard
+sentencepiece
+mpi4py-4.1.1 #windows 需要安装Microsoft MPI (v10.1.2测试通过)
