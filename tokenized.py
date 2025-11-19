@@ -1,18 +1,15 @@
 import os
+import re
 from tqdm import tqdm
-from bpe_tokenizer import get_encoder
+from tokenizations import tokenization_bert
+#from tokenizations.bpe_tokenizer import get_encoder
 
 segment = False # 中文分词以词为单位
 bpe_token = False # subword
-raw_data_path = '../data/utf8_converted/' # 原始训练语料
-full_tokenizer = '../cache/vocab_bert_cn_21128.txt' # 选择词库
-tokenized_data_path = '../data/data_tokenized/' # tokenized语料存放位置
+tokenizer_path = './cache/vocab_processed_30000.txt' # 选择vocab词库
+raw_data_path = './data/utf8_converted/' # 原始训练语料
+tokenized_data_path = './data/data_tokenized/' # tokenized语料存放位置
 num_pieces = 300 # 将训练语料分成多少份 
-
-if segment:
-    from tokenizations import tokenization_bert_word_level as tokenization_bert
-else:
-    from tokenizations import tokenization_bert
 
 if bpe_token:
     full_tokenizer = get_encoder(encoder_json, vocab_bpe)

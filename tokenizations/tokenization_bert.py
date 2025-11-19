@@ -20,14 +20,11 @@ import collections
 import logging
 import os
 import unicodedata
-import thulac
 from io import open
 
 from transformers.tokenization_utils import PreTrainedTokenizer
 
 logger = logging.getLogger(__name__)
-
-lac = thulac.thulac(user_dict='tokenizations/thulac_dict/seg', seg_only=True)
 
 VOCAB_FILES_NAMES = {'vocab_file': 'vocab.txt'}
 
@@ -206,7 +203,7 @@ class BertTokenizer(PreTrainedTokenizer):
 class BasicTokenizer(object):
     """Runs basic tokenization (punctuation splitting, lower casing, etc.)."""
 
-    def __init__(self, do_lower_case=True, never_split=None, tokenize_chinese_chars=True):
+    def __init__(self, do_lower_case=True, never_split=None, word_level=False, tokenize_chinese_chars=True):
         """ Constructs a BasicTokenizer.
 
         Args:
@@ -225,6 +222,7 @@ class BasicTokenizer(object):
         self.do_lower_case = do_lower_case
         self.never_split = never_split
         self.tokenize_chinese_chars = tokenize_chinese_chars
+        self.word_level = word_level
 
     def tokenize(self, text, never_split=None):
         """ Basic Tokenization of a piece of text.
@@ -245,7 +243,10 @@ class BasicTokenizer(object):
         # characters in the vocabulary because Wikipedia does have some Chinese
         # words in the English Wikipedia.).
         if self.tokenize_chinese_chars:
-            text = self._tokenize_chinese_chars(text)
+            if self.word_level == False:
+                text = self._tokenize_chinese_chars(text)
+            else:
+                text = self._tokenize_chinese_chars_word_level(text)
         orig_tokens = whitespace_tokenize(text)
         split_tokens = []
         for token in orig_tokens:
@@ -290,21 +291,19 @@ class BasicTokenizer(object):
 
         return ["".join(x) for x in output]
 
-    # def _tokenize_chinese_chars(self, text):
-    #     """Adds whitespace around any CJK character."""
-    #     output = []
-    #     for char in text:
-    #         cp = ord(char)
-    #         if self._is_chinese_char(cp) or char.isdigit():
-    #             output.append(" ")
-    #             output.append(char)
-    #             output.append(" ")
-    #         else:
-    #             output.append(char)
-    #     return "".join(output)
+    def _tokenize_chinese_chars(self, text): #Adds whitespace around any CJK character.
+        output = []
+        for char in text:
+            cp = ord(char)
+            if self._is_chinese_char(cp) or char.isdigit():
+                output.append(" ")
+                output.append(char)
+                output.append(" ")
+            else:
+                output.append(char)
+        return "".join(output) # 字符级（每个汉字独立），词语拆开，构建 BPE 词表前的统一预处理
 
-    def _tokenize_chinese_chars(self, text): # word level
-        """Adds whitespace around any CJK character."""
+    def _tokenize_chinese_chars_word_level(self, text):
         output = []
         for char in text:
             if char.isdigit():
@@ -316,20 +315,7 @@ class BasicTokenizer(object):
         text = "".join(output)
         text = [item[0].strip() for item in lac.cut(text)]
         text = [item for item in text if item]
-        return " ".join(text)
-
-    def _tokenize_chinese_chars2(self, text): # char level
-        """Adds whitespace around any CJK character."""
-        output = []
-        for char in text:
-            cp = ord(char)
-            if self._is_chinese_char(cp) or char.isdigit():
-                output.append(" ")
-                output.append(char)
-                output.append(" ")
-            else:
-                output.append(char)
-        return "".join(output)
+        return " ".join(text) # 词级LAC（Lexical Analysis of Chinese）分词，传统已有词表或语义建模RNN embedding
 
     def _is_chinese_char(self, cp):
         """Checks whether CP is the codepoint of a CJK character."""
@@ -365,6 +351,7 @@ class BasicTokenizer(object):
             else:
                 output.append(char)
         return "".join(output)
+
 
 class WordpieceTokenizer(object):
     """Runs WordPiece tokenization."""
@@ -436,7 +423,7 @@ def _is_whitespace(char):
         return True
     return False
 
-def _is_control(char): # 用于过滤掉不可见(不可打印)字符
+def _is_control(char):
     """Checks whether `chars` is a control character."""
     # These are technically control characters but we count them as whitespace
     # characters.
@@ -447,16 +434,16 @@ def _is_control(char): # 用于过滤掉不可见(不可打印)字符
         return True
     return False
 
-def _is_punctuation(char): # ASCII 判断标点符号，定义比 Unicode 更宽松
+def _is_punctuation(char):
     """Checks whether `chars` is a punctuation character."""
+    cp = ord(char)
     # We treat all non-letter/number ASCII as punctuation.
     # Characters such as "^", "$", and "`" are not in the Unicode
     # Punctuation class but we treat them as punctuation anyways, for
     # consistency.
-    cp = ord(char) # 字符转成 Unicode 码点
     if ((cp >= 33 and cp <= 47) or (cp >= 58 and cp <= 64) or
             (cp >= 91 and cp <= 96) or (cp >= 123 and cp <= 126)):
-        return True # 把某些 ASCII 范围内的非字母数字字符都当作标点
+        return True
     cat = unicodedata.category(char)
     if cat.startswith("P"):
         return True

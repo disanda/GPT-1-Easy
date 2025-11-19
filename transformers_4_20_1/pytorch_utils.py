@@ -82,7 +82,6 @@ def prune_linear_layer(layer: nn.Linear, index: torch.LongTensor, dim: int = 0) 
         new_layer.bias.requires_grad = True
     return new_layer
 
-
 class Conv1D(nn.Module):
     """
     1D-convolutional layer as defined by Radford et al. for OpenAI GPT (and also used in GPT-2).
@@ -91,9 +90,8 @@ class Conv1D(nn.Module):
 
     Args:
         nf (`int`): The number of output features.
-        nx (`int`): The number of input features.
+        nx (`int`): The number of input features.   
     """
-
     def __init__(self, nf, nx):
         super().__init__()
         self.nf = nf
@@ -101,13 +99,12 @@ class Conv1D(nn.Module):
         nn.init.normal_(w, std=0.02)
         self.weight = nn.Parameter(w)
         self.bias = nn.Parameter(torch.zeros(nf))
-
     def forward(self, x):
         size_out = x.size()[:-1] + (self.nf,)
         x = torch.addmm(self.bias, x.view(-1, x.size(-1)), self.weight)
         x = x.view(size_out)
-        return x
-
+        return x # conv1 = Conv1D(10,20), x = torch.randn(30,20), y = conv1(x), y.shape = [30,10]
+# conv2 = torch.nn.Conv1d(10,20,1), x = torch.randn(10,30), y = conv2(x), y.shape = [20,30]
 
 def prune_conv1d_layer(layer: Conv1D, index: torch.LongTensor, dim: int = 1) -> Conv1D:
     """

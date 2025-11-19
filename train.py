@@ -24,9 +24,10 @@ def main():
     parser.add_argument('--fp16', action='store_true', help='混合精度')
     parser.add_argument('--fp16_opt_level', default='O1', type=str, required=False)
     parser.add_argument('--max_grad_norm', default=1.0, type=float, required=False)
-    parser.add_argument('--output_dir', default='./model/', type=str, required=False, help='模型输出路径')
+    parser.add_argument('--output_dir', default='./model_output/', type=str, required=False, help='模型输出路径')
     parser.add_argument('--pretrained_model', default='', type=str, required=False, help='模型训练起点路径')
-    parser.add_argument('--tokenized_data_path', default='./data/data_tokenized/', type=str, required=False, help='tokenized语料存放位置')
+    parser.add_argument('--tokenized_data_path', default='./data/2.data_tokenized/data_tokenized/', type=str, required=False, help='tokenized语料存放位置')
+    parser.add_argument('--num_pieces', default=300, type=int, required=False, help='将训练语料分成多少份(默认300)')
 
     args = parser.parse_args()
     print('args:\n' + args.__repr__())
